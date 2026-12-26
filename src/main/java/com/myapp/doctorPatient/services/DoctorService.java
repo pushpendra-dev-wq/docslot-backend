@@ -15,6 +15,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.print.Doc;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -27,17 +29,25 @@ public class DoctorService {// final variables ka constructor
     private final UserRepository userRepository;
 
 
-    public Doctor getDoctorById(Long id) {
+    public DoctorResponseDto getDoctorById(Long id) {
 
-        return doctorRepository.findById(id)
+        Doctor doctor =  doctorRepository.findById(id)
                 .orElseThrow(() -> new DoctorNotFoundException("The doctor id : "+ id + " is not present"));
+
+              return changeToDto(doctor);
     }
 
-    public List<Doctor> getAllDoctors() {
-        return doctorRepository.findAll();
+    public List<DoctorResponseDto> getAllDoctors() {
+        List<Doctor> doctorList = doctorRepository.findAll();
+
+        List<DoctorResponseDto> dtoList = new ArrayList<>();
+        for(Doctor d:doctorList){
+            dtoList.add(changeToDto(d));
+        }
+        return dtoList;
     }
 
-    public Doctor updateDoctor(Doctor doctor, Long id) {
+    public DoctorResponseDto updateDoctor(Doctor doctor, Long id) {
 
         Doctor dbDoctor = doctorRepository.findById(id)
                 .orElseThrow(() -> new DoctorNotFoundException("This doctor with id : " + id + " is not present"));
@@ -51,7 +61,8 @@ public class DoctorService {// final variables ka constructor
         dbDoctor.setEmail(doctor.getEmail());
         dbDoctor.setHospitalName(doctor.getHospitalName());
         dbDoctor.setSpeciality(doctor.getSpeciality());
-        return doctorRepository.save(dbDoctor);
+        Doctor updatedDoctor =  doctorRepository.save(dbDoctor);
+        return changeToDto(updatedDoctor);
     }
 
     public void deleteDoctor(Long id) {
@@ -97,6 +108,20 @@ public class DoctorService {// final variables ka constructor
                      savedDoctor.getCity(),
                      savedDoctor.getSpeciality()
              );
+
+    }
+
+
+
+    private DoctorResponseDto changeToDto(Doctor d){
+        return  new DoctorResponseDto(
+                d.getId(),
+                d.getName(),
+                d.getEmail(),
+                d.getHospitalName(),
+                d.getCity(),
+                d.getSpeciality()
+        );
 
     }
 
