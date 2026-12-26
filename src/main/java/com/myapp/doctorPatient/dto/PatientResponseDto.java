@@ -1,28 +1,20 @@
 package com.myapp.doctorPatient.dto;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
+import com.myapp.doctorPatient.entities.Role;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-@Getter
 @Setter
+@Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public class UserRequestDto {
+public class PatientResponseDto {
 
-    @NotBlank
+    private Long id;
     private String name;
-
-    @Email
-    @NotBlank
     private String email;
-    @NotBlank
-    private String password;
-    @NotBlank
     private String city;
-
 
 }

@@ -1,5 +1,6 @@
 package com.myapp.doctorPatient.controller;
 
+import com.myapp.doctorPatient.dto.DoctorResponseDto;
 import com.myapp.doctorPatient.entities.Doctor;
 import com.myapp.doctorPatient.services.DoctorService;
 import jakarta.validation.Valid;
@@ -19,26 +20,26 @@ public class DoctorController {
   private final  DoctorService doctorService;
 
     @GetMapping("/{id}")
-    public ResponseEntity<Doctor> getDoctorById(@PathVariable Long id){
+    public ResponseEntity<DoctorResponseDto> getDoctorById(@PathVariable Long id){
 
-           Doctor b =     doctorService.getDoctorById(id);
+           DoctorResponseDto b =     doctorService.getDoctorById(id);
                 return ResponseEntity.status(HttpStatus.OK).body(b);
     }
 
 
     @GetMapping
-    public ResponseEntity<List<Doctor>> getAllDoctors(){
+    public ResponseEntity<List<DoctorResponseDto>> getAllDoctors(){
 
-       List<Doctor> doctors =  doctorService.getAllDoctors();
+       List<DoctorResponseDto> doctors =  doctorService.getAllDoctors();
 
         return ResponseEntity.status(HttpStatus.OK).body(doctors);
 
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Doctor> updateDoctor(@Valid @RequestBody Doctor doctor, @PathVariable Long id){
+    public ResponseEntity<DoctorResponseDto> updateDoctor(@Valid @RequestBody Doctor doctor, @PathVariable Long id){
 
-      Doctor updatedDoctor =   doctorService.updateDoctor(doctor,id);
+        DoctorResponseDto updatedDoctor =   doctorService.updateDoctor(doctor,id);
       return ResponseEntity.status(HttpStatus.OK).body(updatedDoctor);
     }
 

@@ -3,8 +3,8 @@ package com.myapp.doctorPatient.services;
 
 import com.myapp.doctorPatient.dto.LoginRequestDto;
 import com.myapp.doctorPatient.dto.LoginResponseDto;
-import com.myapp.doctorPatient.dto.UserRequestDto;
-import com.myapp.doctorPatient.dto.UserResponseDto;
+import com.myapp.doctorPatient.dto.PatientRequestDto;
+import com.myapp.doctorPatient.dto.PatientResponseDto;
 import com.myapp.doctorPatient.entities.Patient;
 import com.myapp.doctorPatient.entities.Role;
 import com.myapp.doctorPatient.entities.User;
@@ -27,7 +27,7 @@ public class AuthService {
   private final JwtService jwtService;
 
    @Transactional
-    public UserResponseDto registerUser(UserRequestDto user) {
+    public PatientResponseDto registerUser(PatientRequestDto user) {
 
         if (userRepository.existsByEmail(user.getEmail())) {
             throw new UserAlreadyExistException("The user already present with email : " + user.getEmail());
@@ -48,12 +48,11 @@ public class AuthService {
         patient.setUser(savedUser);
         patientRepository.save(patient);
 
-        return  new UserResponseDto(
+        return  new PatientResponseDto(
                  savedUser.getId(),
                 patient.getName(),
                 patient.getEmail(),
-                patient.getCity(),
-                savedUser.getRole()
+                patient.getCity()
         );
     }
 

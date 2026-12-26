@@ -3,8 +3,8 @@ package com.myapp.doctorPatient.controller;
 
 import com.myapp.doctorPatient.dto.LoginRequestDto;
 import com.myapp.doctorPatient.dto.LoginResponseDto;
-import com.myapp.doctorPatient.dto.UserRequestDto;
-import com.myapp.doctorPatient.dto.UserResponseDto;
+import com.myapp.doctorPatient.dto.PatientRequestDto;
+import com.myapp.doctorPatient.dto.PatientResponseDto;
 import com.myapp.doctorPatient.services.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -23,9 +23,9 @@ public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/register/patient")
-    public ResponseEntity<UserResponseDto> registerPatient(@Valid @RequestBody UserRequestDto user){
+    public ResponseEntity<PatientResponseDto> registerPatient(@Valid @RequestBody PatientRequestDto user){
 
-      UserResponseDto savedUser = authService.registerUser(user);
+      PatientResponseDto savedUser = authService.registerUser(user);
      return ResponseEntity.status(HttpStatus.CREATED).body(savedUser);
     }
 
