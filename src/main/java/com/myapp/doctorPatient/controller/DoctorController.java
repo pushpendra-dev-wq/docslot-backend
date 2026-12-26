@@ -18,16 +18,6 @@ public class DoctorController {
 
   private final  DoctorService doctorService;
 
-    @PostMapping()
-    public ResponseEntity<Doctor> addDoctor(@Valid @RequestBody Doctor doctor){
-
-             Doctor i =     doctorService.addDoctor(doctor);
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(i);
-
-    }
-
-
     @GetMapping("/{id}")
     public ResponseEntity<Doctor> getDoctorById(@PathVariable Long id){
 

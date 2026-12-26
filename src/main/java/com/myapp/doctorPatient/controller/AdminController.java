@@ -1,7 +1,8 @@
 package com.myapp.doctorPatient.controller;
 
 
-import com.myapp.doctorPatient.dto.DoctorRegistrationRequestDto;
+import com.myapp.doctorPatient.dto.DoctorRequestDto;
+import com.myapp.doctorPatient.dto.DoctorResponseDto;
 import com.myapp.doctorPatient.services.DoctorService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -20,8 +21,8 @@ public class AdminController {
     private final DoctorService doctorService;
 
     @PostMapping("/register/doctor")
-    public ResponseEntity<String> registerDoctor(@Valid @RequestBody DoctorRegistrationRequestDto dto){
-        String msg = doctorService.createDoctorByAdmin(dto);
+    public ResponseEntity<DoctorResponseDto> registerDoctor(@Valid @RequestBody DoctorRequestDto dto){
+        DoctorResponseDto msg = doctorService.createDoctorByAdmin(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(msg);
     }
 

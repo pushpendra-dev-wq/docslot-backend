@@ -1,11 +1,13 @@
 package com.myapp.doctorPatient.services;
 
-import com.myapp.doctorPatient.dto.DoctorRegistrationRequestDto;
+import com.myapp.doctorPatient.dto.DoctorRequestDto;
+import com.myapp.doctorPatient.dto.DoctorResponseDto;
 import com.myapp.doctorPatient.entities.Doctor;
 import com.myapp.doctorPatient.entities.Role;
 import com.myapp.doctorPatient.entities.User;
 import com.myapp.doctorPatient.exception.DoctorAlreadyExistException;
 import com.myapp.doctorPatient.exception.DoctorNotFoundException;
+import com.myapp.doctorPatient.exception.UserAlreadyExistException;
 import com.myapp.doctorPatient.repository.DoctorRepository;
 import com.myapp.doctorPatient.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -24,16 +26,6 @@ public class DoctorService {// final variables ka constructor
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
 
-    public Doctor addDoctor(Doctor doctor) {
-
-        Optional<Doctor> d = doctorRepository.findByEmail(doctor.getEmail());
-
-        if (d.isPresent()) {
-            throw new DoctorAlreadyExistException("ye doctor pehle se present he :  " + doctor.getEmail());
-        } else {
-            return doctorRepository.save(doctor);
-        }
-    }
 
     public Doctor getDoctorById(Long id) {
 
@@ -74,10 +66,10 @@ public class DoctorService {// final variables ka constructor
 
 
     @Transactional
-    public String createDoctorByAdmin(DoctorRegistrationRequestDto doctorDto){
+    public DoctorResponseDto createDoctorByAdmin(DoctorRequestDto doctorDto){
 
         if(doctorRepository.existsByEmail(doctorDto.getEmail())  || userRepository.existsByEmail(doctorDto.getEmail())){
-            throw new DoctorAlreadyExistException("Doctor already exists : " + doctorDto.getEmail());
+            throw new UserAlreadyExistException("Doctor already exists : " + doctorDto.getEmail());
         }
 
         User newUser = new User();
@@ -97,7 +89,14 @@ public class DoctorService {// final variables ka constructor
 
 
 
-             return "Doctor Created successfully";
+             return new DoctorResponseDto(
+                     savedDoctor.getId(),
+                     savedDoctor.getName(),
+                     savedDoctor.getEmail(),
+                     savedDoctor.getHospitalName(),
+                     savedDoctor.getCity(),
+                     savedDoctor.getSpeciality()
+             );
 
     }
 
