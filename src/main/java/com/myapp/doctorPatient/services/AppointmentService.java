@@ -14,6 +14,7 @@ import com.myapp.doctorPatient.repository.AppointmentRepository;
 import com.myapp.doctorPatient.repository.PatientRepository;
 import com.myapp.doctorPatient.repository.SlotRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,9 +30,11 @@ public class AppointmentService {
   private final PatientRepository patientRepository;
 
 @Transactional
-    public AppointmentResponseDto createAppointment(AppointmentRequestDto appointment){
+    public AppointmentResponseDto createAppointment(AppointmentRequestDto appointment,String loggedInEmail){
 
-        Patient patient =  patientRepository.findById(appointment.getPatientId()).orElseThrow(() ->new PatientNotFoundException("The patient with id : "+ appointment.getPatientId()));
+             Patient patient =  patientRepository.findByUser_Email(loggedInEmail).orElseThrow(() ->new PatientNotFoundException("The patient with id : "));
+
+       // Patient patient =  patientRepository.findById(appointment.getPatientId()).orElseThrow(() ->new PatientNotFoundException("The patient with id : "+ appointment.getPatientId()));
          Slot slot =    slotRepository.findByIdWithLock(appointment.getSlotId()).orElseThrow(() -> new SlotNotFoundException("Slot not found with id : "+ appointment.getSlotId() ));
 
     if (slot.getStatus() != SlotStatus.AVAILABLE) {
@@ -60,11 +63,11 @@ public class AppointmentService {
     }
 
 
-    public List<AppointmentResponseDto> getAllAppointmentOfPatient(Long patientId){
+    public List<AppointmentResponseDto> getAllAppointmentOfPatient(String loggedInEmail){
 
-        Patient patient =  patientRepository.findById(patientId).orElseThrow(() ->new PatientNotFoundException("The patient with id : "+ patientId));
+                 Patient patient  =    patientRepository.findByUser_Email(loggedInEmail).orElseThrow(() ->new PatientNotFoundException("The patient with id : "));
 
-      List<Appointment> appointments = appointmentRepository.findAllByPatient_Id(patientId);
+      List<Appointment> appointments = appointmentRepository.findAllByPatient_Id(patient.getId());
         List<AppointmentResponseDto> appointmentResponseDtos = new ArrayList<>();
 
 
@@ -86,17 +89,38 @@ public class AppointmentService {
     }
 
 
-    public AppointmentResponseDto getAppointmentDetail(Long id) {
+    public AppointmentResponseDto getAppointmentDetail(Long id,String loggedInEmail) {
 
-      Appointment app =   appointmentRepository.findById(id).orElseThrow(()->new AppointNotFoundException("The appointment Not found with id : "+ id));
+
+
+      Appointment app =   appointmentRepository.findById(id).orElseThrow(()->new AppointNotFoundException("The appointment Not found with id : "));
+
+          String appointmentOwner = app.getPatient().getUser().getEmail();
+
+             if(!appointmentOwner.equals(loggedInEmail)){
+                 throw new AccessDeniedException("You are not authorised to view this appointment");
+             }
+
+
           return changeToDto(app);
 
     }
 
   @Transactional
-    public void cancelAppointment(Long id) {
+    public void cancelAppointment(Long id,String loggedInEmail) {
 
        Appointment appt =  appointmentRepository.findById(id).orElseThrow(()-> new AppointNotFoundException("Appointment Not Found with id : "+ id));
+
+
+           String appointmentOwner = appt.getPatient().getUser().getEmail();
+
+      if (!appointmentOwner.equals(loggedInEmail)) {
+          throw new AccessDeniedException(
+                  "You are not authorised to cancel this appointment"
+          );
+      }
+
+
            Slot s =    slotRepository.findByIdWithLock(appt.getSlot().getId()).orElseThrow(() -> new SlotNotFoundException("Slot not found with id : "+ appt.getSlot().getId()));
        
        

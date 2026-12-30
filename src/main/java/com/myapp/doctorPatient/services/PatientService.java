@@ -6,7 +6,9 @@ import com.myapp.doctorPatient.exception.PatientAlreadyExistException;
 import com.myapp.doctorPatient.exception.PatientNotFoundException;
 import com.myapp.doctorPatient.repository.PatientRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,17 +39,29 @@ public class PatientService {
        return  dtoList;
     }
 
-    public void deletePatient(Long id){
+    public void deletePatient(Long id,String loggedInEmail,boolean isAdmin){
 
-        patientRepository.findById(id)
+       Patient dbPatient = patientRepository.findById(id)
                 .orElseThrow(() -> new PatientNotFoundException("The patient with id : "+id+" is not present"));
+        if(!isAdmin){
+            if(!dbPatient.getUser().getEmail().equals(loggedInEmail)){
+                throw new AccessDeniedException("You are not authorised to delete this patient");
+            }
+        }
+
             patientRepository.deleteById(id);
                }
 
 
-    public PatientResponseDto updatePatient( Patient patient, Long id) {
+    public PatientResponseDto updatePatient( Patient patient, Long id,String loggedInEmail,boolean isAdmin) {
 
-           Patient availablePatient =      patientRepository.findById(id).orElseThrow(()-> new PatientNotFoundException("The patient not Found id: "+id ));
+           Patient dbPatient =      patientRepository.findById(id).orElseThrow(()-> new PatientNotFoundException("The patient not Found id: "+id ));
+
+          if(!isAdmin){
+              if(!dbPatient.getUser().getEmail().equals(loggedInEmail)){
+                  throw new AccessDeniedException("You are not authorised to update this patient");
+              }
+          }
 
 
         if( patientRepository.existsByEmailAndIdNot(patient.getEmail(),id)){
@@ -55,11 +69,11 @@ public class PatientService {
 
         }else{
 
-            availablePatient.setName(patient.getName());
-            availablePatient.setEmail(patient.getEmail());
-            availablePatient.setCity(patient.getCity());
+            dbPatient.setName(patient.getName());
+            dbPatient.setEmail(patient.getEmail());
+            dbPatient.setCity(patient.getCity());
 
-            Patient updatedPatient =  patientRepository.save(availablePatient);
+            Patient updatedPatient =  patientRepository.save(dbPatient);
             return changeToDto(updatedPatient);
              }
 

@@ -11,11 +11,12 @@ import com.myapp.doctorPatient.exception.UserAlreadyExistException;
 import com.myapp.doctorPatient.repository.DoctorRepository;
 import com.myapp.doctorPatient.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.print.Doc;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -47,11 +48,19 @@ public class DoctorService {// final variables ka constructor
         return dtoList;
     }
 
-    public DoctorResponseDto updateDoctor(Doctor doctor, Long id) {
+    public DoctorResponseDto updateDoctor(Doctor doctor, Long id, String loggedInEmail,boolean isAdmin)  {
 
         Doctor dbDoctor = doctorRepository.findById(id)
                 .orElseThrow(() -> new DoctorNotFoundException("This doctor with id : " + id + " is not present"));
 
+        if(!isAdmin){
+            String doctorOwnerEmail = dbDoctor.getUser().getEmail();
+                if(!doctorOwnerEmail.equals(loggedInEmail)){
+                    throw new AccessDeniedException("you are not allowed to update this doctor's profile");
+                }
+
+
+        }
         if (doctorRepository.existsByEmailAndIdNot(doctor.getEmail(), id)) {
             throw new DoctorAlreadyExistException("Email " + doctor.getEmail() + " already belongs to another doctor");
         }
@@ -65,13 +74,20 @@ public class DoctorService {// final variables ka constructor
         return changeToDto(updatedDoctor);
     }
 
-    public void deleteDoctor(Long id) {
+    public void deleteDoctor(Long id,String loggedInEmail,boolean isAdmin) {
 
-        if (doctorRepository.existsById(id)) {
-            doctorRepository.deleteById(id);
-        } else {
-            throw new DoctorNotFoundException("the doctor with id : " + id + " is not present");
-        }
+                 Doctor dbDoctor =    doctorRepository.findById(id).orElseThrow(()-> new DoctorNotFoundException("the doctor with id : " + id + " is not present"));
+
+            if(!isAdmin){
+              String email = dbDoctor.getUser().getEmail();
+              if(!loggedInEmail.equals(email)){
+                  throw new AccessDeniedException("You are not authorised to delete this doctor");
+              }
+           }
+
+        doctorRepository.deleteById(id);
+
+
     }
 
 

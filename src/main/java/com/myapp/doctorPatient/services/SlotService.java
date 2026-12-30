@@ -25,17 +25,19 @@ public class SlotService {
  private final SlotRepository slotRepository;
  private final DoctorRepository doctorRepository;
 
-    public SlotResponseDto createSlot(SlotRequestDto slotRequestDto) {
+    public SlotResponseDto createSlot(SlotRequestDto slotRequestDto,String loggedInEmail) {
+
+
 
         if(!slotRequestDto.getStartTime().isBefore(slotRequestDto.getEndTime())){
             throw new StartAndEndTimeException("Doctor already has a slot overlapping with this time on" + slotRequestDto.toString());
         }
 
-      Doctor doctor =  doctorRepository.findById(slotRequestDto.getDoctorId())
-                .orElseThrow(() -> new DoctorNotFoundException("Not Found the doctor with Id : "+ slotRequestDto.getDoctorId()));
+      Doctor doctor =  doctorRepository.findByUser_Email(loggedInEmail)
+                .orElseThrow(() -> new DoctorNotFoundException("Not Found the doctor with Id : "));
 
 
-       boolean timeOverlap = slotRepository.existsByDoctorIdAndDateAndStartTimeLessThanAndEndTimeGreaterThan(slotRequestDto.getDoctorId(),
+       boolean timeOverlap = slotRepository.existsByDoctorIdAndDateAndStartTimeLessThanAndEndTimeGreaterThan(doctor.getId(),
                                                         slotRequestDto.getDate(),
                                                         slotRequestDto.getEndTime(),
                                                         slotRequestDto.getStartTime());

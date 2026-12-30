@@ -26,7 +26,4 @@ public class SlotRequestDto {
     @NotNull
     private    LocalTime endTime;
 
-    @NotNull
-    private Long doctorId;
-
 }

@@ -13,8 +13,6 @@ import lombok.Setter;
 @AllArgsConstructor
 public class AppointmentRequestDto {
 
-    @NotNull
-   private Long patientId;
 
     @NotNull
     private Long slotId;
