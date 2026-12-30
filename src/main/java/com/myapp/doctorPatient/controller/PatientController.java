@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -36,14 +37,28 @@ public class PatientController {
 
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletePatient(@PathVariable Long id){
-            patientService.deletePatient(id);
+    public ResponseEntity<Void> deletePatient(@PathVariable Long id,Authentication authentication){
+
+        String loggedInEmail =  authentication.getName();
+        boolean isAdmin = authentication.getAuthorities()
+                .stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
+
+
+        patientService.deletePatient(id,loggedInEmail,isAdmin);
             return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<PatientResponseDto> updatePatient(@Valid @RequestBody Patient patient , @PathVariable Long id){
-      PatientResponseDto updatedPatient =   patientService.updatePatient(patient,id);
+    public ResponseEntity<PatientResponseDto> updatePatient(@Valid @RequestBody Patient patient , @PathVariable Long id, Authentication authentication){
+
+       String loggedInEmail =  authentication.getName();
+       boolean isAdmin = authentication.getAuthorities()
+               .stream()
+               .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
+        PatientResponseDto updatedPatient =   patientService.updatePatient(patient,id,loggedInEmail,isAdmin);
 
       return ResponseEntity.status(HttpStatus.OK).body(updatedPatient);
 

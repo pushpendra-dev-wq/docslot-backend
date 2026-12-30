@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -20,9 +21,11 @@ public class SlotController {
   private final SlotService slotService;
 
     @PostMapping()
-    public ResponseEntity<SlotResponseDto> createSlot(@Valid @RequestBody SlotRequestDto slotRequestDto){
+    public ResponseEntity<SlotResponseDto> createSlot(@Valid @RequestBody SlotRequestDto slotRequestDto, Authentication authentication){
 
-      SlotResponseDto savedSlot =   slotService.createSlot(slotRequestDto);
+     String loggedInEmail = authentication.getName();
+
+      SlotResponseDto savedSlot =   slotService.createSlot(slotRequestDto,loggedInEmail);
       return ResponseEntity.status(HttpStatus.CREATED).body(savedSlot);
     }
 

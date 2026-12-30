@@ -12,4 +12,6 @@ public interface PatientRepository extends JpaRepository<Patient,Long> {
   Optional<Patient> findByEmail(String email);
 
   boolean existsByEmailAndIdNot(String email, Long id);
+
+  Optional<Patient> findByUser_Email(String email);
 }

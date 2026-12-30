@@ -12,6 +12,8 @@ public interface DoctorRepository extends JpaRepository<Doctor,Long> {
       boolean  existsByEmail(String email);
       boolean existsByEmailAndIdNot(String Email,Long id);
 
+    Optional<Doctor> findByUser_Email(String email);
+
 
 }
 // optional isliye taki agr email nhi mila to ye Optioanl.empty return krr dega

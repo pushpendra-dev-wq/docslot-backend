@@ -2,11 +2,13 @@ package com.myapp.doctorPatient.controller;
 
 import com.myapp.doctorPatient.dto.DoctorResponseDto;
 import com.myapp.doctorPatient.entities.Doctor;
+import com.myapp.doctorPatient.entities.Role;
 import com.myapp.doctorPatient.services.DoctorService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -37,17 +39,30 @@ public class DoctorController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<DoctorResponseDto> updateDoctor(@Valid @RequestBody Doctor doctor, @PathVariable Long id){
+    public ResponseEntity<DoctorResponseDto> updateDoctor(@Valid @RequestBody Doctor doctor, @PathVariable Long id, Authentication authentication){
 
-        DoctorResponseDto updatedDoctor =   doctorService.updateDoctor(doctor,id);
+          String email =  authentication.getName();
+
+         boolean isAdmin =  authentication.getAuthorities()
+                   .stream()
+                   .anyMatch(a-> a.getAuthority().equals("ROLE_ADMIN"));
+
+
+        DoctorResponseDto updatedDoctor =   doctorService.updateDoctor(doctor,id,email,isAdmin);
       return ResponseEntity.status(HttpStatus.OK).body(updatedDoctor);
     }
 
 
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteDoctor(@PathVariable Long id){
-         doctorService.deleteDoctor(id);
+    public ResponseEntity<Void> deleteDoctor(@PathVariable Long id, Authentication authentication){
+
+            String loggedInEmail =  authentication.getName();
+                    boolean IsAdmin =    authentication.getAuthorities()
+                                         .stream()
+                                                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
+         doctorService.deleteDoctor(id,loggedInEmail,IsAdmin);
 
          return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
 
