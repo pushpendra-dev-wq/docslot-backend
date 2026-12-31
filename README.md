@@ -5,3 +5,6 @@ Tech Stack -- java, spring , springboot, MySQL, Git , GitHub , Spring JPA,Spring
 Feature - Doctor , Patient, Slot, Appointment , Transactional , N+1 , JWT
 
 Remaining - Spring Security bacha he abhi   
+
+Now - its completed 
+Project completion date - 31/12/2026
